@@ -1,0 +1,65 @@
+name: Publish
+
+# Merge-triggered CD. On every push to `main` the gate runs, then the package
+# is published to Hex — but ONLY when mix.exs holds a version not yet on Hex.
+# A merge that doesn't bump the version is a no-op. No tags, no manual steps.
+#
+# Requires one repository secret: HEX_API_KEY (a Hex key with `api:write`).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+
+      - name: Install dependencies
+        run: mix deps.get
+
+      # --- quality gate (never ship red) ---
+      - name: Check formatting
+        run: mix format --check-formatted
+
+      - name: Credo
+        run: mix credo --strict
+
+      - name: Compile (warnings as errors)
+        run: mix compile --warnings-as-errors
+
+      - name: Test
+        run: mix test
+
+      # --- publish only if this version is new on Hex ---
+      - name: Read version
+        id: version
+        run: echo "value=$(sed -n 's/.*@version \"\(.*\)\".*/\1/p' mix.exs | head -1)" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this version is already on Hex
+        id: check
+        run: |
+          version="${{ steps.version.outputs.value }}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://hex.pm/api/packages/nombaone/releases/${version}")"
+          if [ "$code" = "200" ]; then
+            echo "nombaone ${version} is already published — skipping."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "nombaone ${version} is new — will publish."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to Hex
+        if: steps.check.outputs.publish == 'true'
+        run: mix hex.publish --yes
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
