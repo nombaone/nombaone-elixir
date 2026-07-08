@@ -14,7 +14,7 @@ Requires Elixir 1.15+ / OTP 25+. One tiny dependency ([Jason](https://hex.pm/pac
 
 ## Quickstart
 
-Grab a sandbox key (`nbo_sandbox_…`) from the [dashboard](https://app.nombaone.xyz), set it as `NOMBAONE_API_KEY`, and you are three objects away from a live subscription:
+Grab a sandbox key (`nbo_sandbox_…`) from the [dashboard](https://console.nombaone.xyz), set it as `NOMBAONE_API_KEY`, and you are three objects away from a live subscription:
 
 ```elixir
 client = Nombaone.new()

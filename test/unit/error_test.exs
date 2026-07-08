@@ -39,13 +39,13 @@ defmodule Nombaone.ErrorTest do
         error_body("CUSTOMER_NOT_FOUND",
           message: "No such customer",
           hint: "Check the id",
-          doc_url: "https://docs.nombaone.com/errors#CUSTOMER_NOT_FOUND"
+          doc_url: "https://docs.nombaone.xyz/errors#CUSTOMER_NOT_FOUND"
         )
 
       error = Error.from_response(404, body, %{})
       assert error.code == "CUSTOMER_NOT_FOUND"
       assert error.hint == "Check the id"
-      assert error.doc_url == "https://docs.nombaone.com/errors#CUSTOMER_NOT_FOUND"
+      assert error.doc_url == "https://docs.nombaone.xyz/errors#CUSTOMER_NOT_FOUND"
       assert error.request_id == "req_1"
     end
 
